@@ -13,6 +13,13 @@ credentials*.json
 .npmrc
 .pypirc
 node_modules/
+dist/
+*.local
+.DS_Store
 __pycache__/
+.chrome-*/
+chrome-smoke-profile/
+shots/
+
 .venv/
 venv/

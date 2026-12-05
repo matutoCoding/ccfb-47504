@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh">
+<body style="background:#000;color:#0f0;font:14px monospace;padding:12px">
+<pre id="out">pending</pre>
+<script>
+const out = document.getElementById('out');
+const log = [];
+async function main() {
+  log.push('UA=' + navigator.userAgent);
+  log.push('navigator.gpu=' + !!navigator.gpu);
+  if (!navigator.gpu) { out.textContent = log.join('\n'); return; }
+  try {
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
+    log.push('adapter=' + !!adapter);
+    if (!adapter) { out.textContent = log.join('\n'); return; }
+    const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
+    log.push('info=' + JSON.stringify(info));
+    const device = await adapter.requestDevice();
+    log.push('device=ok');
+    device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    log.push('buffer=ok');
+    const code = `
+      @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4<f32> {
+        return vec4<f32>(0.0, 0.0, 0.0, 1.0);
+      }
+      @fragment fn fs() -> @location(0) vec4<f32> { return vec4<f32>(1.0, 0.0, 0.0, 1.0); }
+    `;
+    const mod = device.createShaderModule({ code });
+    const pipe = await device.createRenderPipelineAsync({
+      layout: 'auto',
+      vertex: { module: mod, entryPoint: 'vs', buffers: [] },
+      fragment: { module: mod, entryPoint: 'fs', targets: [{ format: 'bgra8unorm' }] },
+      primitive: { topology: 'triangle-list' },
+    });
+    log.push('pipeline=ok ' + !!pipe);
+    device.destroy();
+  } catch (e) {
+    log.push('ERROR: ' + (e && e.stack ? e.stack : String(e)));
+  }
+  out.textContent = log.join('\n');
+  document.title = 'PROBE_DONE';
+}
+main();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "water-curtain-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "古镇夜湖水幕投影与灯光秀编排工具 (TypeScript + WebGPU)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "preview": "vite preview --port 4180 --host 127.0.0.1",
+    "smoke": "node scripts/cdp-smoke.mjs"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.60",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  }
+}
